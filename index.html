@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RentaPanamá | Alquiler de Autos para Turistas</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚗</text></svg>">
+</head>
+<body>
+    <!-- Botón de ayuda flotante -->
+    <button class="help-floating-btn" id="helpBtn">
+        <i class="fas fa-question-circle"></i>
+        <span class="help-tooltip">¿Necesitas ayuda?</span>
+    </button>
+
+    <!-- Panel de ayuda/chat -->
+    <div class="help-panel" id="helpPanel">
+        <div class="help-header">
+            <h3><i class="fas fa-headset"></i> Atención al Cliente</h3>
+            <button class="close-help">&times;</button>
+        </div>
+        <div class="help-body">
+            <div class="help-options">
+                <div class="help-option chat-option">
+                    <div class="help-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div class="help-content">
+                        <h4>Chat en Vivo</h4>
+                        <p>La forma más rápida de contactar con un experto.</p>
+                        <button class="btn btn-primary btn-small" id="openChatBtn">Abrir chat</button>
+                    </div>
+                </div>
+                
+                <div class="help-option">
+                    <div class="help-icon">
+                        <i class="fas fa-phone"></i>
+                    </div>
+                    <div class="help-content">
+                        <h4>Por teléfono</h4>
+                        <p>Nuestros agentes pueden ayudarte a reservar o responder a tus preguntas.</p>
+                        <button class="btn btn-outline btn-small" id="phoneHelpBtn">
+                            <i class="fas fa-phone"></i> +507 800-1234
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="help-option">
+                    <div class="help-icon">
+                        <i class="fas fa-envelope"></i>
+                    </div>
+                    <div class="help-content">
+                        <h4>E-mail</h4>
+                        <p>Si quedan menos de 48 horas para la hora de recogida, será más rápido y fácil que nos contactes por el chat o por teléfono.</p>
+                        <button class="btn btn-outline btn-small" id="emailHelpBtn">
+                            <i class="fas fa-envelope"></i> Enviar email
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Chat (inicialmente oculto) -->
+            <div class="chat-container" id="chatContainer">
+                <div class="chat-header">
+                    <h4><i class="fas fa-comments"></i> Chat de Soporte</h4>
+                </div>
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message agent">
+                        <div class="message-content">
+                            <p>¡Hola! Soy Ana del equipo de soporte de RentaPanamá. ¿En qué puedo ayudarte hoy?</p>
+                            <span class="message-time">10:00 AM</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" id="chatInput" placeholder="Escribe tu mensaje..." disabled>
+                    <button id="sendMessage" disabled><i class="fas fa-paper-plane"></i></button>
+                </div>
+                <div class="chat-login-prompt" id="chatLoginPrompt">
+                    <p>Para usar el chat, necesitas <button class="link-btn" id="loginForChat">iniciar sesión</button></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cabecera y navegación -->
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <div class="logo">
+                    <h1><i class="fas fa-car"></i> <span data-translate="site_name">RentaPanamá</span></h1>
+                    <span class="logo-subtitle" data-translate="site_subtitle">Alquiler de autos para turistas</span>
+                </div>
+                
+                <div class="nav-links">
+                    <div class="nav-actions">
+                        <button class="nav-action-btn" id="languageBtn">
+                            <i class="fas fa-globe"></i>
+                            <span data-translate="language">Idioma</span>
+                        </button>
+                        <button class="nav-action-btn" id="currencyBtn">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <span data-translate="currency">Moneda</span>
+                        </button>
+                        <div class="user-menu" id="userMenu">
+                            <button class="nav-action-btn">
+                                <i class="fas fa-user"></i>
+                                <span id="userStatus" data-translate="login">Iniciar Sesión</span>
+                            </button>
+                            <div class="user-dropdown" id="userDropdown">
+                                <div class="dropdown-content">
+                                    <button class="dropdown-item" id="clientLogin">
+                                        <i class="fas fa-user"></i> Área Cliente
+                                    </button>
+                                    <button class="dropdown-item" id="adminLogin">
+                                        <i class="fas fa-cog"></i> Área Administrador
+                                    </button>
+                                    <button class="dropdown-item" id="providerLogin">
+                                        <i class="fas fa-building"></i> Área Proveedor
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="register-actions">
+                        <button class="btn btn-outline" id="registerBtn" data-translate="register_user">Registrarse</button>
+                    </div>
+                </div>
+                
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Modales de inicio de sesión -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-sign-in-alt"></i> <span id="loginTitle">Iniciar Sesión</span></h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="login-tabs">
+                    <button class="login-tab active" data-role="client">Cliente</button>
+                    <button class="login-tab" data-role="provider">Proveedor</button>
+                    <button class="login-tab" data-role="admin">Administrador</button>
+                </div>
+                
+                <form id="loginForm" class="login-form">
+                    <div class="form-group">
+                        <label for="loginEmail"><i class="fas fa-envelope"></i> Correo electrónico</label>
+                        <input type="email" id="loginEmail" placeholder="tucorreo@ejemplo.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="loginPassword"><i class="fas fa-lock"></i> Contraseña</label>
+                        <input type="password" id="loginPassword" placeholder="Tu contraseña" required>
+                    </div>
+                    
+                    <div class="form-options">
+                        <label>
+                            <input type="checkbox" id="rememberMe">
+                            <span>Recordar mi sesión</span>
+                        </label>
+                        <a href="#" class="forgot-password">¿Olvidaste tu contraseña?</a>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                    </button>
+                    
+                    <div class="login-divider">
+                        <span>¿No tienes cuenta?</span>
+                    </div>
+                    
+                    <button type="button" class="btn btn-outline btn-block" id="goToRegister">
+                        <i class="fas fa-user-plus"></i> Crear una cuenta
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de registro -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-user-plus"></i> Crear Cuenta</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="register-tabs">
+                    <button class="register-tab active" data-type="client">Como Cliente</button>
+                    <button class="register-tab" data-type="provider">Como Proveedor</button>
+                </div>
+                
+                <form id="registerForm" class="register-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="regFirstName"><i class="fas fa-user"></i> Nombre</label>
+                            <input type="text" id="regFirstName" placeholder="Ej: Juan" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="regLastName"><i class="fas fa-user"></i> Apellido</label>
+                            <input type="text" id="regLastName" placeholder="Ej: Pérez" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="regEmail"><i class="fas fa-envelope"></i> Correo electrónico</label>
+                        <input type="email" id="regEmail" placeholder="tucorreo@ejemplo.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="regPhone"><i class="fas fa-phone"></i> Teléfono</label>
+                        <input type="tel" id="regPhone" placeholder="+507 6000-0000" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="regCountry"><i class="fas fa-globe"></i> País de origen</label>
+                        <select id="regCountry" required>
+                            <option value="">Selecciona tu país</option>
+                            <option value="usa">Estados Unidos</option>
+                            <option value="canada">Canadá</option>
+                            <option value="mexico">México</option>
+                            <option value="colombia">Colombia</option>
+                            <option value="spain">España</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="regPassword"><i class="fas fa-lock"></i> Contraseña</label>
+                        <input type="password" id="regPassword" placeholder="Crea una contraseña segura" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="regConfirmPassword"><i class="fas fa-lock"></i> Confirmar contraseña</label>
+                        <input type="password" id="regConfirmPassword" placeholder="Repite tu contraseña" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="regTerms" required>
+                            <span>Acepto los <a href="#" class="link">términos y condiciones</a> y la <a href="#" class="link">política de privacidad</a></span>
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-block">
+                        <i class="fas fa-check-circle"></i> Crear Cuenta
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección de empresas populares -->
+    <section class="companies-section">
+        <div class="container">
+            <h2 data-translate="popular_companies">Empresas populares de alquiler de coches</h2>
+            
+            <div class="companies-grid">
+                <a href="https://www.hertz.com" target="_blank" class="company-logo" title="Hertz - Sitio oficial">
+                    <div class="logo-container">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Hertz_logo.svg/320px-Hertz_logo.svg.png" 
+                             alt="Hertz Logo" class="company-img">
+                    </div>
+                    <span>Hertz</span>
+                </a>
+                
+                <a href="https://www.avis.com" target="_blank" class="company-logo" title="Avis - Sitio oficial">
+                    <div class="logo-container">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Avis_logo_2016.svg/320px-Avis_logo_2016.svg.png" 
+                             alt="Avis Logo" class="company-img">
+                    </div>
+                    <span>AVIS</span>
+                </a>
+                
+                <a href="https://www.budget.com" target="_blank" class="company-logo" title="Budget - Sitio oficial">
+                    <div class="logo-container">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Budget_Rent_a_Car_logo.svg/320px-Budget_Rent_a_Car_logo.svg.png" 
+                             alt="Budget Logo" class="company-img">
+                    </div>
+                    <span>Budget</span>
+                </a>
+            </div>
+            
+            <p class="companies-description" data-translate="companies_description">
+                Compara precios y los mejores puntos de alquiler de coches en Panamá
+            </p>
+            
+            <div class="locations-badges">
+                <span class="location-badge">
+                    <i class="fas fa-plane"></i>
+                    <span data-translate="tocumen_airport">Aeropuerto internacional de Tocumen</span>
+                </span>
+                <span class="location-badge">
+                    <i class="fas fa-plane"></i>
+                    <span data-translate="enrique_malek_airport">Aeropuerto internacional Enrique Malek</span>
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Módulo de búsqueda -->
+    <section class="search-section">
+        <div class="container">
+            <div class="search-card">
+                <h2 data-translate="find_perfect_car">Encuentra el auto perfecto para tu viaje</h2>
+                <p data-translate="search_description">Compara precios entre múltiples compañías de renta en Panamá</p>
+                
+                <form id="searchForm" class="search-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="pickupLocation">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span data-translate="pickup_location">Lugar de recogida</span>
+                            </label>
+                            <input type="text" id="pickupLocation" placeholder="Ej: Aeropuerto Tocumen, Ciudad de Panamá" value="Ciudad de Panamá">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="pickupDate">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span data-translate="pickup_date">Fecha de recogida</span>
+                            </label>
+                            <input type="date" id="pickupDate">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="returnDate">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span data-translate="return_date">Fecha de devolución</span>
+                            </label>
+                            <input type="date" id="returnDate">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="carType">
+                                <i class="fas fa-car"></i>
+                                <span data-translate="car_type">Tipo de auto</span>
+                            </label>
+                            <select id="carType">
+                                <option value="" data-translate="all_types">Todos los tipos</option>
+                                <option value="family" data-translate="family">Familiar</option>
+                                <option value="travel" data-translate="travel">Para Viajes</option>
+                                <option value="luxury" data-translate="luxury">Lujo</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-large">
+                        <i class="fas fa-search"></i>
+                        <span data-translate="search_cars">Buscar Autos Disponibles</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección: Autos Familiares -->
+    <section class="specific-categories-section">
+        <div class="container">
+            <h2><i class="fas fa-users"></i> Autos Familiares</h2>
+            <p class="section-description">Perfectos para viajes en familia con comodidad y espacio</p>
+            
+            <div class="category-expandable" id="familyCarsSection">
+                <div class="category-header">
+                    <h3><i class="fas fa-car"></i> Opciones familiares disponibles</h3>
+                    <button class="btn btn-outline expand-btn" data-section="family">
+                        <i class="fas fa-chevron-down"></i> <span>Ver 3 autos disponibles</span>
+                    </button>
+                </div>
+                
+                <div class="category-content" id="familyCarsContent" style="display: none;">
+                    <!-- Se llena dinámicamente con JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección: Autos para Viajes -->
+    <section class="specific-categories-section">
+        <div class="container">
+            <h2><i class="fas fa-road"></i> Autos para Viajes</h2>
+            <p class="section-description">Ideales para recorrer largas distancias con comodidad</p>
+            
+            <div class="category-expandable" id="travelCarsSection">
+                <div class="category-header">
+                    <h3><i class="fas fa-car"></i> Opciones para viajes disponibles</h3>
+                    <button class="btn btn-outline expand-btn" data-section="travel">
+                        <i class="fas fa-chevron-down"></i> <span>Ver 3 autos disponibles</span>
+                    </button>
+                </div>
+                
+                <div class="category-content" id="travelCarsContent" style="display: none;">
+                    <!-- Se llena dinámicamente con JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Resultados de búsqueda -->
+    <main class="container main-container">
+        <section class="search-results-section">
+            <div class="section-header">
+                <h2 data-translate="search_results">Resultados de búsqueda</h2>
+                <div class="result-controls">
+                    <div class="sort-options">
+                        <span data-translate="sort_by">Ordenar por:</span>
+                        <select id="sortBy">
+                            <option value="relevance" data-translate="relevance">Relevancia</option>
+                            <option value="price_low" data-translate="price_low_high">Precio (menor a mayor)</option>
+                            <option value="price_high" data-translate="price_high_low">Precio (mayor a menor)</option>
+                            <option value="rating" data-translate="rating">Calificación</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="content-wrapper">
+                <!-- Filtros -->
+                <aside class="filters-sidebar">
+                    <div class="filter-group">
+                        <h3><i class="fas fa-filter"></i> <span data-translate="filters">Filtros</span></h3>
+                        
+                        <div class="filter-item">
+                            <h4 data-translate="company">Compañía</h4>
+                            <div class="checkbox-group">
+                                <label><input type="checkbox" name="company" value="all" checked> <span data-translate="all">Todas</span></label>
+                                <label><input type="checkbox" name="company" value="hertz"> Hertz</label>
+                                <label><input type="checkbox" name="company" value="avis"> Avis</label>
+                                <label><input type="checkbox" name="company" value="budget"> Budget</label>
+                            </div>
+                        </div>
+                        
+                        <div class="filter-item">
+                            <h4 data-translate="transmission">Transmisión</h4>
+                            <div class="checkbox-group">
+                                <label><input type="checkbox" name="transmission" value="all" checked> <span data-translate="all">Todas</span></label>
+                                <label><input type="checkbox" name="transmission" value="automatic"> Automático</label>
+                                <label><input type="checkbox" name="transmission" value="manual"> Manual</label>
+                            </div>
+                        </div>
+
+                        <div class="filter-item">
+                            <h4><i class="fas fa-plane"></i> Aeropuerto</h4>
+                            <div class="checkbox-group">
+                                <label><input type="checkbox" name="airport" value="all" checked> Todos</label>
+                                <label><input type="checkbox" name="airport" value="tocumen"> Tocumen</label>
+                                <label><input type="checkbox" name="airport" value="enrique_malek"> Enrique Malek</label>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-secondary btn-block" id="applyFilters" data-translate="apply_filters">Aplicar Filtros</button>
+                        <button class="btn btn-outline btn-block" id="clearFilters" data-translate="clear_filters">Limpiar Filtros</button>
+                    </div>
+                </aside>
+                
+                <!-- Resultados -->
+                <div class="results-container">
+                    <div class="results-list" id="resultsList">
+                        <!-- Los resultados se cargan dinámicamente -->
+                    </div>
+                    
+                    <div class="no-results" id="noResults" style="display: none;">
+                        <i class="fas fa-search"></i>
+                        <h3 data-translate="no_results">No se encontraron resultados</h3>
+                        <p data-translate="adjust_filters">Intenta ajustar tus filtros o criterios de búsqueda</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Dashboard del Cliente (modal) -->
+    <div class="modal" id="clientDashboard">
+        <div class="modal-content wide-modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-user-circle"></i> Mi Cuenta</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="dashboard-header">
+                    <div class="user-info">
+                        <div class="user-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div>
+                            <h3 id="clientName">Juan Pérez</h3>
+                            <p id="clientEmail">juan@example.com</p>
+                            <span class="user-badge"><i class="fas fa-check-circle"></i> Cliente Verificado</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                    </button>
+                </div>
+                
+                <div class="dashboard-tabs">
+                    <button class="tab-btn active" data-tab="bookings">Mis Reservas</button>
+                    <button class="tab-btn" data-tab="profile">Mi Perfil</button>
+                    <button class="tab-btn" data-tab="favorites">Favoritos</button>
+                </div>
+                
+                <div class="tab-content active" id="bookingsTab">
+                    <h3><i class="fas fa-calendar-check"></i> Reservas Activas</h3>
+                    <div class="bookings-list" id="clientBookings">
+                        <p>No tienes reservas activas</p>
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="profileTab">
+                    <h3><i class="fas fa-user-edit"></i> Editar Perfil</h3>
+                    <p>Información del perfil</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard del Administrador (modal) -->
+    <div class="modal" id="adminDashboard">
+        <div class="modal-content wide-modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-cogs"></i> Panel de Administración</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="dashboard-header">
+                    <div class="user-info">
+                        <div class="user-avatar" style="background-color: var(--primary-color);">
+                            <i class="fas fa-user-shield" style="color: white;"></i>
+                        </div>
+                        <div>
+                            <h3 id="adminName">Administrador</h3>
+                            <span class="user-badge"><i class="fas fa-shield-alt"></i> Administrador Principal</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline" id="adminLogoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                    </button>
+                </div>
+                
+                <div class="dashboard-tabs">
+                    <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+                    <button class="tab-btn" data-tab="companies">Compañías</button>
+                    <button class="tab-btn" data-tab="reports">Reportes</button>
+                    <button class="tab-btn" data-tab="users">Usuarios</button>
+                </div>
+                
+                <div class="tab-content active" id="dashboardTab">
+                    <h3><i class="fas fa-chart-line"></i> Resumen General</h3>
+                    <div class="admin-stats-grid">
+                        <div class="stat-card">
+                            <i class="fas fa-car"></i>
+                            <h4>15</h4>
+                            <p>Autos Totales</p>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-building"></i>
+                            <h4>3</h4>
+                            <p>Compañías</p>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-users"></i>
+                            <h4>24</h4>
+                            <p>Usuarios</p>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-calendar-check"></i>
+                            <h4>8</h4>
+                            <p>Reservas Hoy</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard del Proveedor (modal) -->
+    <div class="modal" id="providerDashboard">
+        <div class="modal-content wide-modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-building"></i> Panel de Proveedor</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="dashboard-header">
+                    <div class="user-info">
+                        <div class="user-avatar" style="background-color: var(--success-color);">
+                            <i class="fas fa-building" style="color: white;"></i>
+                        </div>
+                        <div>
+                            <h3 id="providerName">Proveedor Hertz</h3>
+                            <span class="user-badge"><i class="fas fa-check-circle"></i> Proveedor Verificado</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-outline" id="providerLogoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                    </button>
+                </div>
+                
+                <div class="dashboard-tabs">
+                    <button class="tab-btn active" data-tab="mycars">Mis Autos</button>
+                    <button class="tab-btn" data-tab="reservations">Reservas</button>
+                    <button class="tab-btn" data-tab="earnings">Ganancias</button>
+                </div>
+                
+                <div class="tab-content active" id="mycarsTab">
+                    <h3><i class="fas fa-car"></i> Mi Flota de Autos</h3>
+                    <p>Aquí puedes gestionar tus autos disponibles</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Moneda -->
+    <div class="modal" id="currencyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-money-bill-wave"></i> Selecciona tu moneda</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Cuando corresponda, los precios se convertirán y se mostrarán en la moneda que selecciones.</p>
+                
+                <div class="recommended-section">
+                    <h4>Recomendado para ti</h4>
+                    <div class="currency-grid">
+                        <div class="currency-option selected" data-currency="USD">
+                            <div class="currency-code">USD</div>
+                            <div class="currency-name">Dólar estadounidense</div>
+                        </div>
+                        <div class="currency-option" data-currency="EUR">
+                            <div class="currency-code">EUR</div>
+                            <div class="currency-name">Euro</div>
+                        </div>
+                        <div class="currency-option" data-currency="COP">
+                            <div class="currency-code">COP</div>
+                            <div class="currency-name">Peso colombiano</div>
+                        </div>
+                        <div class="currency-option" data-currency="MXN">
+                            <div class="currency-code">MXN</div>
+                            <div class="currency-name">Peso mexicano</div>
+                        </div>
+                        <div class="currency-option" data-currency="BRL">
+                            <div class="currency-code">BRL</div>
+                            <div class="currency-name">Real brasileño</div>
+                        </div>
+                        <div class="currency-option" data-currency="CNY">
+                            <div class="currency-code">CNY</div>
+                            <div class="currency-name">Yuan chino</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn btn-outline btn-block all-currencies-btn">
+                    <i class="fas fa-list"></i> Ver todas las monedas
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Idioma -->
+    <div class="modal" id="languageModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-globe"></i> Selecciona tu idioma</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="recommended-section">
+                    <h4>Recomendado para ti</h4>
+                    <div class="currency-grid">
+                        <div class="currency-option selected" data-lang="es">
+                            <div class="currency-code">ES</div>
+                            <div class="currency-name">Español</div>
+                        </div>
+                        <div class="currency-option" data-lang="en">
+                            <div class="currency-code">EN</div>
+                            <div class="currency-name">English (US)</div>
+                        </div>
+                        <div class="currency-option" data-lang="pt">
+                            <div class="currency-code">PT</div>
+                            <div class="currency-name">Português</div>
+                        </div>
+                        <div class="currency-option" data-lang="fr">
+                            <div class="currency-code">FR</div>
+                            <div class="currency-name">Français</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pie de página -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3><i class="fas fa-car"></i> <span data-translate="site_name">RentaPanamá</span></h3>
+                    <p data-translate="footer_description">Marketplace líder para alquiler de autos en Panamá. Conectamos turistas internacionales con las mejores compañías locales.</p>
+                    <div class="social-links">
+                        <a href="#" class="social-link" title="Facebook"><i class="fab fa-facebook"></i></a>
+                        <a href="#" class="social-link" title="Twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link" title="Instagram"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h4 data-translate="quick_links">Enlaces Rápidos</h4>
+                    <ul>
+                        <li><a href="#"><i class="fas fa-search"></i> <span data-translate="search_cars">Buscar Autos</span></a></li>
+                        <li><a href="#"><i class="fas fa-question-circle"></i> <span data-translate="help">Ayuda</span></a></li>
+                        <li><a href="#"><i class="fas fa-file-alt"></i> <span data-translate="terms">Términos</span></a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h4 data-translate="contact">Contacto</h4>
+                    <p><i class="fas fa-envelope"></i> info@rentapanama.com</p>
+                    <p><i class="fas fa-phone"></i> +507 123-4567</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h4 data-translate="business_hours">Horario de Atención</h4>
+                    <p><i class="fas fa-clock"></i> <span data-translate="support_hours">Soporte 24/7</span></p>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2024 RentaPanamá - <span data-translate="system_name">Sistema de Reservas de Autos para Extranjeros</span>. <span data-translate="all_rights_reserved">Todos los derechos reservados.</span></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+</body>
+</html>
